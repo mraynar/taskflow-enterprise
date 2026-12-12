@@ -596,7 +596,14 @@ export function ProjectWorkspace({
         <div className="inline-flex self-start rounded-lg border border-slate-200 bg-slate-100 p-0.5 lg:self-auto">
           <button
             type="button"
-            onClick={() => setViewMode("kanban")}
+            onClick={() => {
+              if (viewMode !== "kanban") {
+                setViewMode("kanban");
+                setSearchQuery("");
+                setStatusFilter("ALL");
+                setAssigneeFilter("ALL");
+              }
+            }}
             className={cn(
               "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition",
               viewMode === "kanban"
@@ -609,7 +616,14 @@ export function ProjectWorkspace({
           </button>
           <button
             type="button"
-            onClick={() => setViewMode("table")}
+            onClick={() => {
+              if (viewMode !== "table") {
+                setViewMode("table");
+                setSearchQuery("");
+                setStatusFilter("ALL");
+                setAssigneeFilter("ALL");
+              }
+            }}
             className={cn(
               "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition",
               viewMode === "table"
