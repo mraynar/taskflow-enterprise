@@ -39,6 +39,8 @@ yarn-error.log*
 storage/uploads/*
 !storage/uploads/.gitkeep
 !storage/uploads/seed-architecture-spec.pdf
+!storage/uploads/seed-security-audit-checklist.pdf
+!storage/uploads/seed-api-integration-guide.docx
 
 # vercel
 .vercel
