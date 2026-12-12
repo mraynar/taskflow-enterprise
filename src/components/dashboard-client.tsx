@@ -162,7 +162,7 @@ export function DashboardClient({
 
       {/* Summary Stats */}
       <div className="mb-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <div className="rounded-xl border border-slate-200 border-t-2 border-t-blue-600 bg-white p-5 shadow-xs">
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
           <div className="flex items-center justify-between text-xs font-medium text-slate-500">
             <span>Total Projects</span>
             <FolderKanban className="h-4 w-4 text-blue-600" />
@@ -172,7 +172,7 @@ export function DashboardClient({
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 border-t-2 border-t-slate-400 bg-white p-5 shadow-xs">
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
           <div className="flex items-center justify-between text-xs font-medium text-slate-500">
             <span>Total Tasks</span>
             <CircleDot className="h-4 w-4 text-slate-500" />
@@ -182,20 +182,20 @@ export function DashboardClient({
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 border-t-2 border-t-amber-500 bg-white p-5 shadow-xs">
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
           <div className="flex items-center justify-between text-xs font-medium text-slate-500">
             <span>In Progress</span>
-            <Clock className="h-4 w-4 text-amber-500" />
+            <Clock className="h-4 w-4 text-blue-600" />
           </div>
           <p className="mt-2 text-2xl font-bold tabular-nums text-slate-900">
             {inProgressTasks}
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 border-t-2 border-t-emerald-500 bg-white p-5 shadow-xs">
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
           <div className="flex items-center justify-between text-xs font-medium text-slate-500">
             <span>Completed</span>
-            <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+            <CheckCircle2 className="h-4 w-4 text-emerald-600" />
           </div>
           <p className="mt-2 text-2xl font-bold tabular-nums text-slate-900">
             {doneTasks}

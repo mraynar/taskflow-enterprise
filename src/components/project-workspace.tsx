@@ -23,6 +23,9 @@ import {
   GripVertical,
   AlertTriangle,
   Clock,
+  Circle,
+  CircleDot,
+  CheckCircle2,
 } from "lucide-react";
 import type {
   ActivityLogDTO,
@@ -52,39 +55,39 @@ interface ProjectWorkspaceProps {
 const COLUMNS: {
   status: TaskStatusType;
   label: string;
-  dotClass: string;
   badgeClass: string;
 }[] = [
   {
     status: "TODO",
     label: "To Do",
-    dotClass: "bg-slate-400",
-    badgeClass: "border border-slate-200 bg-white text-slate-700",
+    badgeClass: "border border-slate-200 bg-white text-slate-600",
   },
   {
     status: "IN_PROGRESS",
     label: "In Progress",
-    dotClass: "bg-blue-600",
-    badgeClass: "border border-blue-200 bg-blue-50 text-blue-700",
+    badgeClass: "border border-slate-200 bg-white text-slate-700",
   },
   {
     status: "DONE",
     label: "Done",
-    dotClass: "bg-emerald-500",
-    badgeClass: "border border-emerald-200 bg-emerald-50 text-emerald-700",
+    badgeClass: "border border-slate-200 bg-white text-slate-700",
   },
 ];
 
-const PRIORITY_BADGES: Record<TaskPriorityType, string> = {
-  LOW: "bg-slate-100 text-slate-700 border border-slate-200",
-  MEDIUM: "bg-sky-50 text-sky-700 border border-sky-200",
-  HIGH: "bg-rose-50 text-rose-700 border border-rose-200",
-};
+function ColumnStatusIcon({ status }: { status: TaskStatusType }) {
+  if (status === "TODO") {
+    return <Circle className="h-3.5 w-3.5 text-slate-400" />;
+  }
+  if (status === "IN_PROGRESS") {
+    return <CircleDot className="h-3.5 w-3.5 text-blue-600" />;
+  }
+  return <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />;
+}
 
-const PRIORITY_LEFT_BORDER: Record<TaskPriorityType, string> = {
-  LOW: "border-l-slate-300",
-  MEDIUM: "border-l-sky-500",
-  HIGH: "border-l-rose-500",
+const PRIORITY_BADGES: Record<TaskPriorityType, string> = {
+  LOW: "bg-slate-50 text-slate-600 border border-slate-200",
+  MEDIUM: "bg-slate-50 text-slate-700 border border-slate-200",
+  HIGH: "bg-rose-50 text-rose-700 border border-rose-200",
 };
 
 const ACTION_BADGE_COLORS: Record<string, string> = {
@@ -349,7 +352,7 @@ export function ProjectWorkspace({
             type="button"
             disabled={busy}
             onClick={() => handleTransitionStatus(task, "IN_PROGRESS")}
-            className="inline-flex items-center gap-1 rounded-md border border-blue-200 bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-blue-700 hover:bg-blue-100 disabled:opacity-50 transition"
+            className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:border-blue-300 hover:bg-blue-50/50 hover:text-blue-700 disabled:opacity-50 transition"
           >
             {busy ? (
               <Loader2 className="h-3 w-3 animate-spin" />
@@ -368,7 +371,7 @@ export function ProjectWorkspace({
               type="button"
               disabled={busy}
               onClick={() => handleTransitionStatus(task, "TODO")}
-              className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50 transition"
+              className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 disabled:opacity-50 transition"
             >
               <ArrowLeft className="h-3 w-3" />
               <span>Move Back</span>
@@ -377,7 +380,7 @@ export function ProjectWorkspace({
               type="button"
               disabled={busy}
               onClick={() => handleTransitionStatus(task, "DONE")}
-              className="inline-flex items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-100 disabled:opacity-50 transition"
+              className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/50 hover:text-emerald-700 disabled:opacity-50 transition"
             >
               {busy ? (
                 <Loader2 className="h-3 w-3 animate-spin" />
@@ -396,7 +399,7 @@ export function ProjectWorkspace({
             type="button"
             disabled={busy}
             onClick={() => handleTransitionStatus(task, "IN_PROGRESS")}
-            className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50 transition"
+            className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 disabled:opacity-50 transition"
           >
             <ArrowLeft className="h-3 w-3" />
             <span>Move Back</span>
@@ -667,14 +670,14 @@ export function ProjectWorkspace({
               >
                 <div className="mb-3.5 flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className={cn("h-2.5 w-2.5 rounded-full", col.dotClass)} />
-                    <h2 className="text-xs font-bold uppercase tracking-wider text-slate-800">
+                    <ColumnStatusIcon status={col.status} />
+                    <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-700">
                       {col.label}
                     </h2>
                   </div>
                   <span
                     className={cn(
-                      "rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums",
+                      "rounded-md px-2 py-0.5 text-[11px] font-semibold tabular-nums",
                       col.badgeClass
                     )}
                   >
@@ -700,8 +703,7 @@ export function ProjectWorkspace({
                             setDragOverCol(null);
                           }}
                           className={cn(
-                            "cursor-grab active:cursor-grabbing rounded-lg border border-slate-200 border-l-4 bg-white p-4 shadow-xs hover:border-blue-300 transition",
-                            PRIORITY_LEFT_BORDER[task.priority],
+                            "cursor-grab active:cursor-grabbing rounded-lg border border-slate-200 bg-white p-3.5 shadow-xs hover:border-slate-300 hover:shadow-sm transition",
                             draggedTaskId === task.id && "opacity-50 scale-[0.98]"
                           )}
                         >
