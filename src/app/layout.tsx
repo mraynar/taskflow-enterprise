@@ -17,6 +17,16 @@ export const metadata: Metadata = {
   title: "TaskFlow Enterprise | Team Project & Task Management",
   description:
     "Enterprise Team Project & Task Management System with RBAC, Kanban Workflows, and Secure Attachments.",
+  icons: {
+    icon: "/assets/Logo TaskFlow.jpeg",
+    apple: "/assets/Logo TaskFlow.jpeg",
+  },
+  openGraph: {
+    title: "TaskFlow Enterprise | Team Project & Task Management",
+    description:
+      "Enterprise Team Project & Task Management System with RBAC, Kanban Workflows, and Secure Attachments.",
+    images: ["/assets/Logo TaskFlow.jpeg"],
+  },
 };
 
 export default function RootLayout({

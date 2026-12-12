@@ -38,20 +38,15 @@ export function Navbar({ user }: NavbarProps) {
           >
             <Image
               src="/assets/Logo TaskFlow.jpeg"
-              alt="TaskFlow Enterprise Logo"
+              alt="TaskFlow Enterprise"
               width={32}
               height={32}
-              className="h-8 w-8 rounded-lg border border-slate-200 object-cover"
+              className="rounded-lg border border-slate-100 object-contain"
               priority
             />
-            <div className="hidden sm:flex items-baseline gap-1.5">
-              <span className="text-sm font-bold tracking-tight text-slate-900">
-                TaskFlow
-              </span>
-              <span className="text-xs font-medium text-slate-500">
-                Enterprise
-              </span>
-            </div>
+            <span className="hidden sm:inline font-semibold text-slate-900 tracking-tight">
+              TaskFlow Enterprise
+            </span>
           </Link>
 
           <nav className="flex h-full items-center gap-1">
