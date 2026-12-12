@@ -33,11 +33,6 @@ export function RegisterClient({
       const msg =
         "Google/GitHub OAuth credentials are not configured yet in .env. Add AUTH_GOOGLE_ID / AUTH_GITHUB_ID or register with Email below.";
       setOauthNotice(msg);
-      toast({
-        title: `${provider === "google" ? "Google" : "GitHub"} OAuth not configured`,
-        description: msg,
-        variant: "info",
-      });
       return;
     }
     void signIn(provider, { callbackUrl: "/dashboard" });

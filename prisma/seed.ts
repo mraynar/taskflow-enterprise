@@ -36,13 +36,13 @@ async function main() {
   const raynar = await prisma.user.upsert({
     where: { email: "raynar@taskflow.io" },
     update: {
-      name: "Raynar Hammam",
+      name: "Muhammad Raynar Hammam",
       role: Role.MEMBER,
       password: passwordHash,
     },
     create: {
       email: "raynar@taskflow.io",
-      name: "Raynar Hammam",
+      name: "Muhammad Raynar Hammam",
       role: Role.MEMBER,
       password: passwordHash,
     },

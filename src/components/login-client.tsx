@@ -75,11 +75,6 @@ function LoginForm({ googleEnabled, githubEnabled }: LoginClientProps) {
       const msg =
         "Google/GitHub OAuth credentials are not configured yet in .env. Add AUTH_GOOGLE_ID / AUTH_GITHUB_ID or use Email/Demo Sign In below.";
       setOauthNotice(msg);
-      toast({
-        title: `${provider === "google" ? "Google" : "GitHub"} OAuth not configured`,
-        description: msg,
-        variant: "info",
-      });
       return;
     }
 
@@ -119,7 +114,7 @@ function LoginForm({ googleEnabled, githubEnabled }: LoginClientProps) {
               </button>
               <button
                 type="button"
-                onClick={() => handleQuickFill("raynar@taskflow.io", "Password123!", "Member (Raynar)")}
+                onClick={() => handleQuickFill("raynar@taskflow.io", "Password123!", "Muhammad Raynar Hammam")}
                 className="rounded-md border border-blue-200 bg-white px-2.5 py-1.5 text-xs font-medium text-blue-700 hover:bg-blue-50 transition"
               >
                 Raynar

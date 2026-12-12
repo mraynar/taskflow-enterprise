@@ -204,7 +204,7 @@ All demo accounts share the password `Password123!` and can also be filled with 
 | Role | Name | Email | Password |
 | :--- | :--- | :--- | :--- |
 | **ADMIN** | System Admin | `admin@taskflow.io` | `Password123!` |
-| **MEMBER** | Raynar Hammam | `raynar@taskflow.io` | `Password123!` |
+| **MEMBER** | Muhammad Raynar Hammam | `raynar@taskflow.io` | `Password123!` |
 | **MEMBER** | Budi Santoso | `budi@taskflow.io` | `Password123!` |
 
 ---

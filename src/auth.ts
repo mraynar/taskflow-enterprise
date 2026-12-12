@@ -54,13 +54,17 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.id = user.id;
         token.role = user.role ?? "MEMBER";
       } else if (token.id) {
-        // Keep role in sync with DB on server-side token refresh
+        // Keep name, email, and role in sync with DB on server-side token refresh
         const dbUser = await prisma.user.findUnique({
           where: { id: token.id as string },
-          select: { role: true },
+          select: { name: true, email: true, role: true },
         });
         if (dbUser) {
+          token.name = dbUser.name;
+          token.email = dbUser.email;
           token.role = dbUser.role;
+        } else {
+          token.id = undefined;
         }
       }
       return token;
