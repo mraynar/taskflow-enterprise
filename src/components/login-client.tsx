@@ -2,6 +2,7 @@
 
 import React, { Suspense, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { Loader2, Mail, Lock, KeyRound, AlertCircle, Info } from "lucide-react";
@@ -86,9 +87,14 @@ function LoginForm({ googleEnabled, githubEnabled }: LoginClientProps) {
     <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-4 py-12">
       <div className="w-full max-w-md">
         <div className="mb-7 flex flex-col items-center text-center">
-          <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-blue-600 text-sm font-bold text-white shadow-xs">
-            TF
-          </div>
+          <Image
+            src="/assets/Logo TaskFlow.jpeg"
+            alt="TaskFlow Enterprise Logo"
+            width={48}
+            height={48}
+            className="mb-3 h-12 w-12 rounded-xl border border-slate-200 object-cover shadow-xs"
+            priority
+          />
           <h1 className="text-xl font-bold tracking-tight text-slate-900">
             Sign in to TaskFlow Enterprise
           </h1>

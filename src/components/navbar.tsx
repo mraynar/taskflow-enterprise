@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 import {
@@ -35,9 +36,14 @@ export function Navbar({ user }: NavbarProps) {
             href="/dashboard"
             className="flex items-center gap-2.5 font-semibold text-slate-900"
           >
-            <div className="flex h-7 w-7 items-center justify-center rounded-md bg-blue-600 text-xs font-bold tracking-tight text-white">
-              TF
-            </div>
+            <Image
+              src="/assets/Logo TaskFlow.jpeg"
+              alt="TaskFlow Enterprise Logo"
+              width={32}
+              height={32}
+              className="h-8 w-8 rounded-lg border border-slate-200 object-cover"
+              priority
+            />
             <div className="hidden sm:flex items-baseline gap-1.5">
               <span className="text-sm font-bold tracking-tight text-slate-900">
                 TaskFlow
