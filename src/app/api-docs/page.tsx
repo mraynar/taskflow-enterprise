@@ -1,11 +1,12 @@
-import { auth } from "@/auth";
+import { getActiveUser } from "@/lib/auth-helpers";
 import { openApiSpec } from "@/app/api/openapi/route";
 import { Navbar } from "@/components/navbar";
 import { ApiDocsClient } from "@/components/api-docs-client";
-import Link from "next/link";
+
+export const dynamic = "force-dynamic";
 
 export default async function ApiDocsPage() {
-  const session = await auth();
+  const activeUser = await getActiveUser();
 
   const endpoints: Array<{
     id: string;
@@ -47,23 +48,7 @@ export default async function ApiDocsPage() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      {session?.user ? (
-        <Navbar user={session.user} />
-      ) : (
-        <header className="border-b border-slate-200 bg-white px-6 py-3">
-          <div className="mx-auto flex max-w-6xl items-center justify-between">
-            <span className="text-sm font-bold text-slate-900">
-              TaskFlow Enterprise | API Docs
-            </span>
-            <Link
-              href="/login"
-              className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700"
-            >
-              Sign In to Test Protected Endpoints
-            </Link>
-          </div>
-        </header>
-      )}
+      {activeUser && <Navbar user={activeUser} />}
       <main className="flex-1">
         <ApiDocsClient endpoints={endpoints} specUrl="/api/openapi" />
       </main>

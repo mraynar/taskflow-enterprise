@@ -1,16 +1,21 @@
-import { redirect } from "next/navigation";
-import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { getActiveUser } from "@/lib/auth-helpers";
 import { Navbar } from "@/components/navbar";
 import { DashboardClient } from "@/components/dashboard-client";
 
+export const dynamic = "force-dynamic";
+
 export default async function DashboardPage() {
-  const session = await auth();
-  if (!session?.user?.id) {
-    redirect("/login");
+  const activeUser = await getActiveUser();
+  if (!activeUser) {
+    return (
+      <div className="flex min-h-screen items-center justify-center p-6 text-center text-sm text-slate-600">
+        Database is not seeded yet. Please run <code>npx prisma db seed</code>.
+      </div>
+    );
   }
 
-  const { id: userId, role } = session.user;
+  const { userId, role } = activeUser;
 
   const projects = await prisma.project.findMany({
     where:
@@ -40,7 +45,7 @@ export default async function DashboardPage() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <Navbar user={session.user} />
+      <Navbar user={activeUser} />
       <main className="flex-1">
         <DashboardClient
           initialProjects={projects}

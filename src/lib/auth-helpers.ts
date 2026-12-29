@@ -1,10 +1,14 @@
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import type { Role } from "@prisma/client";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { canAccessProject } from "@/lib/rbac";
 
 export { canAccessProject };
+
+export const DEMO_USER_COOKIE = "taskflow_demo_email";
+export const DEFAULT_DEMO_EMAIL = "admin@taskflow.io";
 
 export interface AuthContext {
   userId: string;
@@ -13,41 +17,65 @@ export interface AuthContext {
   name: string | null;
 }
 
+/**
+ * Resolves the active user from Auth.js session if present, or falls back
+ * seamlessly to the seeded demo account so visitors can try the app without logging in.
+ */
+export async function getActiveUser(): Promise<AuthContext | null> {
+  const session = await auth();
+  if (session?.user?.id) {
+    const dbUser = await prisma.user.findUnique({
+      where: { id: session.user.id },
+      select: { id: true, role: true, email: true, name: true },
+    });
+    if (dbUser) {
+      return {
+        userId: dbUser.id,
+        role: dbUser.role,
+        email: dbUser.email,
+        name: dbUser.name,
+      };
+    }
+  }
+
+  const cookieStore = await cookies();
+  const preferredEmail =
+    cookieStore.get(DEMO_USER_COOKIE)?.value || DEFAULT_DEMO_EMAIL;
+
+  const demoUser =
+    (await prisma.user.findUnique({
+      where: { email: preferredEmail },
+      select: { id: true, role: true, email: true, name: true },
+    })) ??
+    (await prisma.user.findFirst({
+      orderBy: [{ role: "asc" }, { createdAt: "asc" }],
+      select: { id: true, role: true, email: true, name: true },
+    }));
+
+  if (!demoUser) return null;
+
+  return {
+    userId: demoUser.id,
+    role: demoUser.role,
+    email: demoUser.email,
+    name: demoUser.name,
+  };
+}
+
 export async function getAuthContext(): Promise<
   { ok: true; ctx: AuthContext } | { ok: false; response: NextResponse }
 > {
-  const session = await auth();
-  if (!session?.user?.id) {
+  const user = await getActiveUser();
+  if (!user) {
     return {
       ok: false,
       response: NextResponse.json({ error: "Unauthorized" }, { status: 401 }),
     };
   }
 
-  // Verify user still exists in PostgreSQL (immediate revocation if deleted by Admin)
-  const dbUser = await prisma.user.findUnique({
-    where: { id: session.user.id },
-    select: { id: true, role: true, email: true, name: true },
-  });
-
-  if (!dbUser) {
-    return {
-      ok: false,
-      response: NextResponse.json(
-        { error: "Account no longer exists or session revoked" },
-        { status: 401 }
-      ),
-    };
-  }
-
   return {
     ok: true,
-    ctx: {
-      userId: dbUser.id,
-      role: dbUser.role,
-      email: dbUser.email,
-      name: dbUser.name,
-    },
+    ctx: user,
   };
 }
 

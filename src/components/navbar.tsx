@@ -1,15 +1,15 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { usePathname } from "next/navigation";
-import { signOut } from "next-auth/react";
+import { usePathname, useRouter } from "next/navigation";
 import {
   FolderKanban,
   ShieldCheck,
-  LogOut,
   Users,
   FileCode2,
+  Loader2,
 } from "lucide-react";
 import { cn, getInitials } from "@/lib/utils";
 
@@ -23,10 +23,28 @@ interface NavbarProps {
 
 export function Navbar({ user }: NavbarProps) {
   const pathname = usePathname();
+  const router = useRouter();
+  const [switching, setSwitching] = useState(false);
+
   const isProjects =
     pathname.startsWith("/dashboard") || pathname.startsWith("/projects");
   const isAdmin = pathname.startsWith("/admin");
   const isApiDocs = pathname.startsWith("/api-docs");
+
+  const handleSwitchDemoAccount = async (email: string) => {
+    if (email === user.email || switching) return;
+    setSwitching(true);
+    try {
+      await fetch("/api/demo-role", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      router.refresh();
+    } finally {
+      setSwitching(false);
+    }
+  };
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white">
@@ -119,14 +137,20 @@ export function Navbar({ user }: NavbarProps) {
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={() => signOut({ callbackUrl: "/login" })}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 shadow-xs hover:bg-slate-50 hover:text-rose-600 transition"
-          >
-            <LogOut className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Sign Out</span>
-          </button>
+          <div className="flex items-center gap-1.5">
+            {switching && <Loader2 className="h-3.5 w-3.5 animate-spin text-blue-600" />}
+            <select
+              aria-label="Switch active demo role"
+              disabled={switching}
+              value={user.email ?? "admin@taskflow.io"}
+              onChange={(e) => handleSwitchDemoAccount(e.target.value)}
+              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 shadow-xs outline-none hover:bg-slate-50 focus:border-blue-600"
+            >
+              <option value="admin@taskflow.io">Preview: Admin</option>
+              <option value="raynar@taskflow.io">Preview: Member (Raynar)</option>
+              <option value="budi@taskflow.io">Preview: Member (Budi)</option>
+            </select>
+          </div>
         </div>
       </div>
     </header>

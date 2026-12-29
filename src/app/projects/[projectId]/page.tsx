@@ -1,23 +1,25 @@
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { ShieldAlert } from "lucide-react";
-import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { getActiveUser } from "@/lib/auth-helpers";
 import { Navbar } from "@/components/navbar";
 import { ProjectWorkspace } from "@/components/project-workspace";
+
+export const dynamic = "force-dynamic";
 
 type PageProps = {
   params: Promise<{ projectId: string }>;
 };
 
 export default async function ProjectDetailPage({ params }: PageProps) {
-  const session = await auth();
-  if (!session?.user?.id) {
-    redirect("/login");
+  const activeUser = await getActiveUser();
+  if (!activeUser) {
+    notFound();
   }
 
   const { projectId } = await params;
-  const { id: userId, role } = session.user;
+  const { userId, role } = activeUser;
 
   const project = await prisma.project.findUnique({
     where: { id: projectId },
@@ -74,7 +76,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
   if (role !== "ADMIN" && !isOwner && !isMember) {
     return (
       <div className="min-h-screen flex flex-col">
-        <Navbar user={session.user} />
+        <Navbar user={activeUser} />
         <main className="flex flex-1 flex-col items-center justify-center px-4 text-center">
           <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-xl border border-rose-200 bg-rose-50 text-rose-600">
             <ShieldAlert className="h-7 w-7" />
@@ -83,8 +85,8 @@ export default async function ProjectDetailPage({ params }: PageProps) {
             403 - Access Denied
           </h1>
           <p className="mt-1.5 max-w-md text-sm text-slate-600">
-            You are not a member of this project. Ask the project owner or an
-            administrator to invite you.
+            You are not a member of this project. Switch to Admin View or ask the
+            project owner to invite you.
           </p>
           <Link
             href="/dashboard"
@@ -99,7 +101,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <Navbar user={session.user} />
+      <Navbar user={activeUser} />
       <main className="flex-1">
         <ProjectWorkspace
           initialProject={project}

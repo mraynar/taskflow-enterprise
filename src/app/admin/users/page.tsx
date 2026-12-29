@@ -1,21 +1,26 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { ShieldAlert } from "lucide-react";
-import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { getActiveUser } from "@/lib/auth-helpers";
 import { Navbar } from "@/components/navbar";
 import { AdminUsersClient } from "@/components/admin-users-client";
 
+export const dynamic = "force-dynamic";
+
 export default async function AdminUsersPage() {
-  const session = await auth();
-  if (!session?.user?.id) {
-    redirect("/login");
+  const activeUser = await getActiveUser();
+  if (!activeUser) {
+    return (
+      <div className="flex min-h-screen items-center justify-center p-6 text-sm text-slate-600">
+        Database is not seeded yet.
+      </div>
+    );
   }
 
-  if (session.user.role !== "ADMIN") {
+  if (activeUser.role !== "ADMIN") {
     return (
       <div className="min-h-screen flex flex-col">
-        <Navbar user={session.user} />
+        <Navbar user={activeUser} />
         <main className="flex flex-1 flex-col items-center justify-center px-4 text-center">
           <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-xl border border-rose-200 bg-rose-50 text-rose-600">
             <ShieldAlert className="h-7 w-7" />
@@ -24,7 +29,8 @@ export default async function AdminUsersPage() {
             403 - Admin Access Required
           </h1>
           <p className="mt-1.5 max-w-md text-sm text-slate-600">
-            Only administrators can access user management.
+            Only administrators can access user management. Switch to Admin in
+            the top navigation bar to preview this view.
           </p>
           <Link
             href="/dashboard"
@@ -58,11 +64,11 @@ export default async function AdminUsersPage() {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <Navbar user={session.user} />
+      <Navbar user={activeUser} />
       <main className="flex-1">
         <AdminUsersClient
           initialUsers={users}
-          currentUserId={session.user.id}
+          currentUserId={activeUser.userId}
         />
       </main>
     </div>
