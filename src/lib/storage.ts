@@ -4,9 +4,13 @@ import crypto from "node:crypto";
 import { validateAttachmentBuffer } from "@/lib/validations";
 
 export const UPLOAD_ROOT = path.resolve(process.cwd(), "storage", "uploads");
+export const RUNTIME_UPLOAD_ROOT =
+  process.env.VERCEL === "1"
+    ? path.join("/tmp", "taskflow-uploads")
+    : UPLOAD_ROOT;
 
 export async function ensureUploadDir(): Promise<void> {
-  await fs.mkdir(UPLOAD_ROOT, { recursive: true });
+  await fs.mkdir(RUNTIME_UPLOAD_ROOT, { recursive: true });
 }
 
 export class InvalidFileSignatureError extends Error {
@@ -38,10 +42,10 @@ export async function saveUploadedFile(file: File): Promise<{
   const originalName = path.basename(file.name).replace(/[^\w.\-() ]+/g, "_");
   const ext = path.extname(originalName).toLowerCase();
   const storedFileName = `${crypto.randomUUID()}${ext}`;
-  const absolutePath = path.join(UPLOAD_ROOT, storedFileName);
+  const absolutePath = path.join(RUNTIME_UPLOAD_ROOT, storedFileName);
 
   // Guard against any path traversal
-  if (!absolutePath.startsWith(UPLOAD_ROOT + path.sep)) {
+  if (!absolutePath.startsWith(RUNTIME_UPLOAD_ROOT + path.sep)) {
     throw new Error("Invalid file storage path");
   }
 
@@ -57,23 +61,31 @@ export async function saveUploadedFile(file: File): Promise<{
 
 export async function readStoredFile(storedPath: string): Promise<Buffer> {
   const safeName = path.basename(storedPath);
-  const absolutePath = path.join(UPLOAD_ROOT, safeName);
+  const runtimePath = path.join(RUNTIME_UPLOAD_ROOT, safeName);
 
-  if (!absolutePath.startsWith(UPLOAD_ROOT + path.sep)) {
+  if (!runtimePath.startsWith(RUNTIME_UPLOAD_ROOT + path.sep)) {
     throw new Error("Invalid file path");
   }
 
-  return fs.readFile(absolutePath);
+  try {
+    return await fs.readFile(runtimePath);
+  } catch {
+    const bundledPath = path.join(UPLOAD_ROOT, safeName);
+    if (!bundledPath.startsWith(UPLOAD_ROOT + path.sep)) {
+      throw new Error("Invalid file path");
+    }
+    return fs.readFile(bundledPath);
+  }
 }
 
 export async function deleteStoredFile(storedPath: string): Promise<void> {
   try {
     const safeName = path.basename(storedPath);
-    const absolutePath = path.join(UPLOAD_ROOT, safeName);
-    if (absolutePath.startsWith(UPLOAD_ROOT + path.sep)) {
-      await fs.unlink(absolutePath);
+    const runtimePath = path.join(RUNTIME_UPLOAD_ROOT, safeName);
+    if (runtimePath.startsWith(RUNTIME_UPLOAD_ROOT + path.sep)) {
+      await fs.unlink(runtimePath);
     }
   } catch {
-    // Ignore if file was already removed from disk
+    // Ignore if file was already removed or on read-only serverless bundle
   }
 }
